@@ -1,7 +1,46 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { Contact } from '../../models/contact.model';
+import { ContactsService } from '../../services/contacts.service';
 import { ContactCardComponent } from '../contact-card/contact-card.component';
 import { ContactDetailComponent } from '../contact-detail/contact-detail.component';
+
+const SAMPLE_CONTACTS: ReadonlyArray<Omit<Contact, 'id'>> = [
+  {
+    name: 'Carlos Yupa',
+    email: 'carlos.yupa@nttdata.com',
+    phone: '0987612345',
+    role: 'Diseñador UX',
+    status: 'active',
+  },
+  {
+    name: 'Melany Enriquez',
+    email: 'melany.enriquez@nttdata.com',
+    phone: '0995123456',
+    role: 'Desarrolladora Móvil',
+    status: 'favorite',
+  },
+  {
+    name: 'Anthony Guerra',
+    email: 'anthony.guerra@nttdata.com',
+    phone: '0961234567',
+    role: 'Product Manager',
+    status: 'active',
+  },
+  {
+    name: 'Alexander Morales',
+    email: 'alexander.morales@nttdata.com',
+    phone: '0978543219',
+    role: 'DevOps Engineer',
+    status: 'inactive',
+  },
+  {
+    name: 'Emilia Moreno',
+    email: 'emilia.moreno@nttdata.com',
+    phone: '0954321678',
+    role: 'QA Engineer',
+    status: 'active',
+  },
+];
 
 @Component({
   selector: 'app-contact-list',
@@ -12,81 +51,40 @@ import { ContactDetailComponent } from '../contact-detail/contact-detail.compone
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ContactListComponent {
-  contacts: Contact[] = [
-    {
-      id: 1,
-      name: 'Gianfranco Pupiales',
-      email: 'gianfranco.pupiales@gmail.com',
-      phone: '0963217211',
-      role: 'Diseñador de Producto',
-      status: 'favorite',
-    },
-    {
-      id: 2,
-      name: 'Paula Yar',
-      email: 'paula.yar23@hotmail.com',
-      phone: '0984572319',
-      role: 'Ingeniera Frontend',
-      status: 'active',
-    },
-    {
-      id: 3,
-      name: 'Yolanda Rovalino',
-      email: 'yolanda.rovalino@outlook.com',
-      phone: '0972183465',
-      role: 'Gerente de Ingeniería',
-      status: 'active',
-    },
-    {
-      id: 4,
-      name: 'Anthony Morales',
-      email: 'anthony.morales@gmail.com',
-      phone: '0995847216',
-      role: 'Científico de Datos',
-      status: 'inactive',
-    },
-    {
-      id: 5,
-      name: 'Byron Escorza',
-      email: 'byron.escorza@yahoo.com',
-      phone: '0987432156',
-      role: 'Investigador UX',
-      status: 'favorite',
-    },
-    {
-      id: 6,
-      name: 'Erika Naula',
-      email: 'erika.naula@gmail.com',
-      phone: '0961273849',
-      role: 'Ingeniera Backend',
-      status: 'active',
-    },
-  ];
+  private readonly contactsService = inject(ContactsService);
+  private readonly sampleCursor = signal(0);
 
-  selectedContact: Contact | null = null;
+  readonly contacts = this.contactsService.contacts;
+  readonly totalContacts = this.contactsService.totalContacts;
+  readonly selectedContact = this.contactsService.selectedContact;
 
-  trackById(_: number, contact: Contact): number {
-    return contact.id;
-  }
-
-  onFavoriteToggled(contactId: number): void {
-    this.contacts = this.contacts.map(contact =>
-      contact.id === contactId
-        ? { ...contact, status: contact.status === 'favorite' ? 'active' : 'favorite' }
-        : contact,
-    );
-
-    if (this.selectedContact?.id === contactId) {
-      this.selectedContact =
-        this.contacts.find(contact => contact.id === contactId) ?? null;
-    }
+  onFavoriteToggled(contactId: string): void {
+    this.contactsService.updateContactStatus(contactId);
   }
 
   onViewDetail(contact: Contact): void {
-    this.selectedContact = contact;
+    this.contactsService.selectContact(contact);
   }
 
   onCloseDetail(): void {
-    this.selectedContact = null;
+    this.contactsService.clearSelection();
+  }
+
+  onAddContact(): void {
+    const cursor = this.sampleCursor();
+    const template = SAMPLE_CONTACTS[cursor % SAMPLE_CONTACTS.length];
+    this.sampleCursor.set(cursor + 1);
+
+    this.contactsService.addContact({
+      ...template,
+      id: this.generateId(),
+    });
+  }
+
+  private generateId(): string {
+    if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) {
+      return crypto.randomUUID();
+    }
+    return `c-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
   }
 }

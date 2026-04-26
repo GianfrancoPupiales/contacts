@@ -6,16 +6,16 @@
       <p class="page__subtitle">Gestiona tu red de contactos en un solo lugar.</p>
     </div>
 
-    @if (contacts.length > 0) {
+    @if (totalContacts() > 0) {
       <div class="page__meta">
-        <span class="page__count">{{ contacts.length }}</span>
+        <span class="page__count">{{ totalContacts() }}</span>
         <span class="page__count-label">en total</span>
       </div>
     }
   </header>
 
   <div class="page__grid">
-    @for (contact of contacts; track contact.id) {
+    @for (contact of contacts(); track contact.id) {
       <app-contact-card
         [contact]="contact"
         (favoriteToggled)="onFavoriteToggled($event)"
@@ -44,12 +44,27 @@
   </div>
 </section>
 
-@if (selectedContact; as detail) {
+<button
+  type="button"
+  class="fab"
+  (click)="onAddContact()"
+  aria-label="Agregar contacto"
+>
+  <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+    <path
+      d="M12 5v14M5 12h14"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.8"
+      stroke-linecap="round"
+    />
+  </svg>
+  <span class="fab__label">Add Contact</span>
+</button>
+
+@if (selectedContact(); as detail) {
   <div class="overlay" (click)="onCloseDetail()" aria-hidden="true"></div>
   <div class="detail-panel" role="presentation">
-    <app-contact-detail
-      [contact]="detail"
-      (closed)="onCloseDetail()"
-    />
+    <app-contact-detail />
   </div>
 }

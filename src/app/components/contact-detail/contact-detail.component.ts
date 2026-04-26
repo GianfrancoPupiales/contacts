@@ -1,5 +1,5 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
-import { Contact } from '../../models/contact.model';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ContactsService } from '../../services/contacts.service';
 
 @Component({
   selector: 'app-contact-detail',
@@ -10,20 +10,25 @@ import { Contact } from '../../models/contact.model';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ContactDetailComponent {
-  @Input({ required: true }) contact!: Contact;
-  @Output() closed = new EventEmitter<void>();
+  private readonly contactsService = inject(ContactsService);
 
-  get initials(): string {
-    return this.contact.name
+  readonly contact = this.contactsService.selectedContact;
+
+  readonly initials = computed(() => {
+    const current = this.contact();
+    if (!current) {
+      return '';
+    }
+    return current.name
       .split(' ')
       .filter(Boolean)
       .map(part => part.charAt(0))
       .slice(0, 2)
       .join('')
       .toUpperCase();
-  }
+  });
 
   close(): void {
-    this.closed.emit();
+    this.contactsService.clearSelection();
   }
 }

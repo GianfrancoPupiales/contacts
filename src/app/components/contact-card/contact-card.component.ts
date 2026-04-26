@@ -1,5 +1,5 @@
 import { NgClass } from '@angular/common';
-import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { Contact } from '../../models/contact.model';
 import { EmailMaskPipe } from '../../pipes/email-mask.pipe';
 
@@ -12,26 +12,24 @@ import { EmailMaskPipe } from '../../pipes/email-mask.pipe';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ContactCardComponent {
-  @Input({ required: true }) contact!: Contact;
-  @Output() favoriteToggled = new EventEmitter<number>();
-  @Output() viewDetail = new EventEmitter<Contact>();
+  readonly contact = input.required<Contact>();
+  readonly favoriteToggled = output<string>();
+  readonly viewDetail = output<Contact>();
 
-  get initials(): string {
-    return this.contact.name
-      .split(' ')
+  readonly initials = computed(() =>
+    this.contact()
+      .name.split(' ')
       .filter(Boolean)
       .map(part => part.charAt(0))
       .slice(0, 2)
       .join('')
-      .toUpperCase();
-  }
+      .toUpperCase(),
+  );
 
-  get isFavorite(): boolean {
-    return this.contact.status === 'favorite';
-  }
+  readonly isFavorite = computed(() => this.contact().status === 'favorite');
 
-  get statusLabel(): string {
-    switch (this.contact.status) {
+  readonly statusLabel = computed(() => {
+    switch (this.contact().status) {
       case 'active':
         return 'Activo';
       case 'inactive':
@@ -39,13 +37,13 @@ export class ContactCardComponent {
       case 'favorite':
         return 'Favorito';
     }
-  }
+  });
 
   toggleFavorite(): void {
-    this.favoriteToggled.emit(this.contact.id);
+    this.favoriteToggled.emit(this.contact().id);
   }
 
   openDetail(): void {
-    this.viewDetail.emit(this.contact);
+    this.viewDetail.emit(this.contact());
   }
 }
