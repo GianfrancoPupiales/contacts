@@ -1,0 +1,90 @@
+<aside class="drawer" role="dialog" aria-modal="true" [attr.aria-label]="'Detalle de ' + contact.name">
+  <header class="drawer__header">
+    <div class="drawer__identity">
+      <div class="drawer__avatar" aria-hidden="true">{{ initials }}</div>
+      <div class="drawer__heading">
+        <p class="drawer__eyebrow">Contacto</p>
+        <h2 class="drawer__name">{{ contact.name }}</h2>
+        <p class="drawer__role">{{ contact.role }}</p>
+      </div>
+    </div>
+
+    <button
+      type="button"
+      class="drawer__close"
+      (click)="close()"
+      aria-label="Cerrar detalle"
+    >
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+        <path
+          d="M6 6l12 12M18 6L6 18"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+        />
+      </svg>
+      <span>Close</span>
+    </button>
+  </header>
+
+  <div class="drawer__status">
+    @switch (contact.status) {
+      @case ('favorite') {
+        <span class="badge badge--favorite">
+          <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+            <path
+              d="M12 17.3l-5.4 3.2 1.4-6.1L3.3 10.3l6.2-.5L12 4l2.5 5.8 6.2.5-4.7 4.1 1.4 6.1z"
+              fill="currentColor"
+              stroke="currentColor"
+              stroke-width="1.4"
+              stroke-linejoin="round"
+            />
+          </svg>
+          Favorito
+        </span>
+      }
+      @case ('active') {
+        <span class="badge badge--active">
+          <span class="badge__dot" aria-hidden="true"></span>
+          Activo
+        </span>
+      }
+      @case ('inactive') {
+        <span class="badge badge--inactive">
+          <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6" />
+            <path d="M8 12h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+          Inactivo
+        </span>
+      }
+    }
+  </div>
+
+  <section class="drawer__section">
+    <h3 class="drawer__section-title">Información de contacto</h3>
+    <dl class="drawer__list">
+      <div class="drawer__row">
+        <dt>Correo</dt>
+        <dd>
+          <a [href]="'mailto:' + contact.email">{{ contact.email }}</a>
+        </dd>
+      </div>
+      <div class="drawer__row">
+        <dt>Teléfono</dt>
+        <dd>
+          <a [href]="'tel:' + contact.phone">{{ contact.phone }}</a>
+        </dd>
+      </div>
+      <div class="drawer__row">
+        <dt>Rol</dt>
+        <dd>{{ contact.role }}</dd>
+      </div>
+      <div class="drawer__row">
+        <dt>ID</dt>
+        <dd class="drawer__id">#{{ contact.id }}</dd>
+      </div>
+    </dl>
+  </section>
+</aside>

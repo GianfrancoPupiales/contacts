@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+import { NgClass } from '@angular/common';
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
 import { Contact } from '../../models/contact.model';
 import { EmailMaskPipe } from '../../pipes/email-mask.pipe';
@@ -6,7 +6,7 @@ import { EmailMaskPipe } from '../../pipes/email-mask.pipe';
 @Component({
   selector: 'app-contact-card',
   standalone: true,
-  imports: [CommonModule, EmailMaskPipe],
+  imports: [NgClass, EmailMaskPipe],
   templateUrl: './contact-card.component.html',
   styleUrl: './contact-card.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -14,6 +14,7 @@ import { EmailMaskPipe } from '../../pipes/email-mask.pipe';
 export class ContactCardComponent {
   @Input({ required: true }) contact!: Contact;
   @Output() favoriteToggled = new EventEmitter<number>();
+  @Output() viewDetail = new EventEmitter<Contact>();
 
   get initials(): string {
     return this.contact.name
@@ -42,5 +43,9 @@ export class ContactCardComponent {
 
   toggleFavorite(): void {
     this.favoriteToggled.emit(this.contact.id);
+  }
+
+  openDetail(): void {
+    this.viewDetail.emit(this.contact);
   }
 }

@@ -1,12 +1,12 @@
-import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { Contact } from '../../models/contact.model';
 import { ContactCardComponent } from '../contact-card/contact-card.component';
+import { ContactDetailComponent } from '../contact-detail/contact-detail.component';
 
 @Component({
   selector: 'app-contact-list',
   standalone: true,
-  imports: [CommonModule, ContactCardComponent],
+  imports: [ContactCardComponent, ContactDetailComponent],
   templateUrl: './contact-list.component.html',
   styleUrl: './contact-list.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -63,6 +63,8 @@ export class ContactListComponent {
     },
   ];
 
+  selectedContact: Contact | null = null;
+
   trackById(_: number, contact: Contact): number {
     return contact.id;
   }
@@ -73,5 +75,18 @@ export class ContactListComponent {
         ? { ...contact, status: contact.status === 'favorite' ? 'active' : 'favorite' }
         : contact,
     );
+
+    if (this.selectedContact?.id === contactId) {
+      this.selectedContact =
+        this.contacts.find(contact => contact.id === contactId) ?? null;
+    }
+  }
+
+  onViewDetail(contact: Contact): void {
+    this.selectedContact = contact;
+  }
+
+  onCloseDetail(): void {
+    this.selectedContact = null;
   }
 }
